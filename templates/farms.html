@@ -1,0 +1,331 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Farm Management | AgriGuard AI</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: Arial, sans-serif;
+        }
+
+        body {
+            background: #f4f8f4;
+            color: #24352a;
+        }
+
+        header {
+            background: #176b3a;
+            color: white;
+            padding: 22px 7%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+
+        header h1 {
+            font-size: 25px;
+        }
+
+        header a {
+            color: white;
+            text-decoration: none;
+            background: #ffffff25;
+            padding: 10px 18px;
+            border-radius: 7px;
+        }
+
+        .container {
+            max-width: 1100px;
+            margin: 35px auto;
+            padding: 0 20px;
+        }
+
+        .intro {
+            margin-bottom: 25px;
+        }
+
+        .intro h2 {
+            color: #176b3a;
+            margin-bottom: 8px;
+        }
+
+        .card {
+            background: white;
+            padding: 28px;
+            border-radius: 12px;
+            box-shadow: 0 3px 15px #0000000d;
+            margin-bottom: 25px;
+        }
+
+        .card h3 {
+            color: #176b3a;
+            margin-bottom: 20px;
+        }
+
+        .form-group {
+            margin-bottom: 18px;
+        }
+
+        label {
+            display: block;
+            font-weight: bold;
+            margin-bottom: 8px;
+        }
+
+        input, textarea {
+            width: 100%;
+            padding: 13px;
+            border: 1px solid #d5ded7;
+            border-radius: 7px;
+            font-size: 15px;
+        }
+
+        textarea {
+            resize: vertical;
+            min-height: 100px;
+        }
+
+        button {
+            background: #176b3a;
+            color: white;
+            border: none;
+            padding: 13px 24px;
+            border-radius: 7px;
+            cursor: pointer;
+            font-size: 15px;
+        }
+
+        button:hover {
+            background: #10532d;
+        }
+
+        #message {
+            margin-top: 15px;
+            font-weight: bold;
+        }
+
+        .farm-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+            gap: 20px;
+        }
+
+        .farm-card {
+            border: 1px solid #e2eae3;
+            padding: 20px;
+            border-radius: 10px;
+            background: #fbfdfb;
+        }
+
+        .farm-card h4 {
+            color: #176b3a;
+            font-size: 19px;
+            margin-bottom: 12px;
+        }
+
+        .farm-card p {
+            margin-bottom: 9px;
+            line-height: 1.5;
+        }
+
+        .empty {
+            color: #777;
+            padding: 15px 0;
+        }
+
+        @media(max-width: 600px) {
+            header {
+                padding: 20px;
+            }
+
+            .card {
+                padding: 20px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<header>
+    <h1>🌱 AgriGuard AI</h1>
+    <a href="/">Back to Dashboard</a>
+</header>
+
+<div class="container">
+
+    <div class="intro">
+        <h2>Farm Management</h2>
+        <p>Register, organize and manage farms monitored by AgriGuard AI.</p>
+    </div>
+
+    <div class="card">
+
+        <h3>Register New Farm</h3>
+
+        <form id="farmForm">
+
+            <div class="form-group">
+                <label for="farm_name">Farm Name</label>
+                <input
+                    type="text"
+                    id="farm_name"
+                    placeholder="Enter farm name"
+                    required>
+            </div>
+
+            <div class="form-group">
+                <label for="farm_location">Farm Location</label>
+                <input
+                    type="text"
+                    id="farm_location"
+                    placeholder="Example: Kajiado, Kenya"
+                    required>
+            </div>
+
+            <div class="form-group">
+                <label for="description">Farm Description</label>
+                <textarea
+                    id="description"
+                    placeholder="Describe the farm, livestock and other details..."></textarea>
+            </div>
+
+            <button type="submit">Register Farm</button>
+
+            <p id="message"></p>
+
+        </form>
+
+    </div>
+
+    <div class="card">
+
+        <h3>Registered Farms</h3>
+
+        <div id="farmList" class="farm-grid">
+            <p class="empty">Loading registered farms...</p>
+        </div>
+
+    </div>
+
+</div>
+
+<script>
+
+    const farmForm = document.getElementById("farmForm");
+    const message = document.getElementById("message");
+    const farmList = document.getElementById("farmList");
+
+    async function loadFarms() {
+
+        try {
+
+            const response = await fetch("/api/registered-farms");
+            const farms = await response.json();
+
+            if (!response.ok) {
+                throw new Error(farms.error || "Could not load farms");
+            }
+
+            farmList.innerHTML = "";
+
+            if (farms.length === 0) {
+                farmList.innerHTML =
+                    '<p class="empty">No farms registered yet.</p>';
+                return;
+            }
+
+            farms.forEach(farm => {
+
+                const card = document.createElement("div");
+                card.className = "farm-card";
+
+                const title = document.createElement("h4");
+                title.textContent = farm.farm_name;
+
+                const location = document.createElement("p");
+                location.textContent = "📍 " + farm.farm_location;
+
+                const description = document.createElement("p");
+                description.textContent =
+                    farm.description || "No description provided.";
+
+                const date = document.createElement("p");
+                date.textContent =
+                    "Registered: " + (farm.created_at || "Unknown");
+
+                card.append(title, location, description, date);
+                farmList.appendChild(card);
+
+            });
+
+        } catch (error) {
+
+            farmList.textContent = "Error loading farms: " + error.message;
+
+        }
+
+    }
+
+    farmForm.addEventListener("submit", async function(event) {
+
+        event.preventDefault();
+
+        message.textContent = "Registering farm...";
+
+        const farmData = {
+            farm_name: document.getElementById("farm_name").value,
+            farm_location: document.getElementById("farm_location").value,
+            description: document.getElementById("description").value
+        };
+
+        try {
+
+            const response = await fetch("/api/register-farm", {
+
+                method: "POST",
+
+                headers: {
+                    "Content-Type": "application/json"
+                },
+
+                body: JSON.stringify(farmData)
+
+            });
+
+            const result = await response.json();
+
+            if (!response.ok) {
+                throw new Error(result.error || "Registration failed");
+            }
+
+            message.textContent = "Farm registered successfully!";
+            message.style.color = "green";
+
+            farmForm.reset();
+
+            await loadFarms();
+
+        } catch (error) {
+
+            message.textContent = error.message;
+            message.style.color = "red";
+
+        }
+
+    });
+
+    loadFarms();
+
+</script>
+
+</body>
+</html>

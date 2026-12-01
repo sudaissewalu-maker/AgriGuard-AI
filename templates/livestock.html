@@ -1,0 +1,366 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>AgriGuard AI | Livestock Management</title>
+
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #f3f7f3;
+            color: #18352b;
+            margin: 0;
+        }
+
+        header {
+            background: #174c3c;
+            color: white;
+            padding: 22px;
+        }
+
+        main {
+            max-width: 1200px;
+            margin: 30px auto;
+            padding: 20px;
+        }
+
+        .panel {
+            background: white;
+            padding: 25px;
+            border-radius: 12px;
+            margin-bottom: 25px;
+            box-shadow: 0 3px 12px rgba(0,0,0,0.05);
+        }
+
+        input, select {
+            width: 100%;
+            padding: 12px;
+            margin: 8px 0 18px;
+            border: 1px solid #ccc;
+            border-radius: 6px;
+            box-sizing: border-box;
+        }
+
+        button {
+            background: #174c3c;
+            color: white;
+            padding: 13px 25px;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+        }
+
+        button:hover {
+            background: #23765a;
+        }
+
+        .filter-button {
+            margin-bottom: 10px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            background: white;
+            min-width: 950px;
+        }
+
+        .table-container {
+            overflow-x: auto;
+        }
+
+        th, td {
+            padding: 13px;
+            border-bottom: 1px solid #ddd;
+            text-align: left;
+        }
+
+        th {
+            background: #174c3c;
+            color: white;
+        }
+
+        .success {
+            background: #d9f5df;
+            padding: 12px;
+            margin-bottom: 12px;
+            border-radius: 6px;
+        }
+
+        .error {
+            background: #ffe0e0;
+            padding: 12px;
+            margin-bottom: 12px;
+            border-radius: 6px;
+        }
+
+        a {
+            color: #174c3c;
+        }
+
+        .farm-info {
+            background: #e8f5ed;
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+        }
+
+        .empty {
+            text-align: center;
+            padding: 20px;
+        }
+
+        .required {
+            color: #d93025;
+        }
+    </style>
+</head>
+
+<body>
+
+<header>
+    <h1>AgriGuard AI</h1>
+    <p>Multi-Farm Livestock Registration and Management</p>
+</header>
+
+<main>
+
+    <p><a href="/">← Back to Monitoring Dashboard</a></p>
+
+    <!-- FARM REGISTRATION -->
+
+    <div class="panel">
+
+        <h2>Register New Livestock</h2>
+
+        <div class="farm-info">
+            <strong>Multi-Farm Management</strong>
+            <p>Select the farm where this animal belongs. Its farm information will be saved with its livestock record.</p>
+        </div>
+
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% for category, message in messages %}
+                <div class="{{ category }}">{{ message }}</div>
+            {% endfor %}
+        {% endwith %}
+
+        <form method="POST" action="/livestock/register">
+
+            <label>Animal Identification Tag <span class="required">*</span></label>
+            <input
+                type="text"
+                name="animal_tag"
+                placeholder="Example: AG-COW-001"
+                required
+            >
+
+            <label>Animal Name</label>
+            <input
+                type="text"
+                name="animal_name"
+                placeholder="Enter animal name"
+            >
+
+            <label>Breed <span class="required">*</span></label>
+            <input
+                type="text"
+                name="breed"
+                placeholder="Example: Friesian, Ayrshire"
+                required
+            >
+
+            <label>Gender <span class="required">*</span></label>
+            <select name="gender" required>
+                <option value="">Select gender</option>
+                <option value="Male">Male</option>
+                <option value="Female">Female</option>
+            </select>
+
+            <label>Date of Birth</label>
+            <input type="date" name="date_of_birth">
+
+            <!-- FARM SELECTION -->
+
+            <label>Select Farm <span class="required">*</span></label>
+
+            <select name="farm_id" id="farm_id" required>
+
+                <option value="">Select registered farm</option>
+
+                {% for farm in farms %}
+                    <option
+                        value="{{ farm.id }}"
+                        data-location="{{ farm.farm_location }}"
+                    >
+                        {{ farm.farm_name }} - {{ farm.farm_location }}
+                    </option>
+                {% endfor %}
+
+            </select>
+
+            <label>Farm Location</label>
+
+            <input
+                type="text"
+                name="farm_location"
+                id="farm_location"
+                placeholder="Automatically filled from selected farm"
+                readonly
+            >
+
+            <button type="submit">Register Livestock</button>
+
+        </form>
+
+        {% if not farms %}
+            <p class="error">
+                No registered farms found. Please register a farm first.
+                <a href="/farms">Go to Farm Management</a>.
+            </p>
+        {% endif %}
+
+    </div>
+
+
+    <!-- LIVESTOCK FILTER -->
+
+    <div class="panel">
+
+        <h2>Filter Livestock by Farm</h2>
+
+        <form method="GET" action="/livestock">
+
+            <label>Select Farm</label>
+
+            <select name="farm_id">
+
+                <option value="">All Farms</option>
+
+                {% for farm in farms %}
+
+                    <option
+                        value="{{ farm.id }}"
+                        {% if selected_farm_id == farm.id %}selected{% endif %}
+                    >
+                        {{ farm.farm_name }} - {{ farm.farm_location }}
+                    </option>
+
+                {% endfor %}
+
+            </select>
+
+            <button type="submit" class="filter-button">
+                Filter Livestock
+            </button>
+
+            <a href="/livestock">Clear Filter</a>
+
+        </form>
+
+    </div>
+
+
+    <!-- REGISTERED LIVESTOCK TABLE -->
+
+    <div class="panel">
+
+        <h2>Registered Livestock</h2>
+
+        <div class="table-container">
+
+            <table>
+
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Animal Tag</th>
+                        <th>Name</th>
+                        <th>Breed</th>
+                        <th>Gender</th>
+                        <th>Date of Birth</th>
+                        <th>Health Status</th>
+                        <th>Farm Name</th>
+                        <th>Farm Location</th>
+                        <th>Health Records</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+
+                    {% for animal in animals %}
+
+                    <tr>
+
+                        <td>{{ animal.id }}</td>
+
+                        <td>{{ animal.animal_tag }}</td>
+
+                        <td>{{ animal.animal_name or 'N/A' }}</td>
+
+                        <td>{{ animal.breed }}</td>
+
+                        <td>{{ animal.gender }}</td>
+
+                        <td>{{ animal.date_of_birth or 'N/A' }}</td>
+
+                        <td>{{ animal.health_status }}</td>
+
+                        <td>{{ animal.farm_name or 'Not Assigned' }}</td>
+
+                        <td>{{ animal.farm_location or 'N/A' }}</td>
+
+                        <td>
+                            <a href="/livestock/{{ animal.id }}/health">
+                                View Health Records
+                            </a>
+                        </td>
+
+                    </tr>
+
+                    {% else %}
+
+                    <tr>
+                        <td colspan="10" class="empty">
+                            No livestock registered for this selection.
+                        </td>
+                    </tr>
+
+                    {% endfor %}
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+    </div>
+
+</main>
+
+
+<!-- AUTOMATIC FARM LOCATION -->
+
+<script>
+
+    const farmDropdown = document.getElementById("farm_id");
+    const farmLocation = document.getElementById("farm_location");
+
+    farmDropdown.addEventListener("change", function() {
+
+        const selectedOption =
+            farmDropdown.options[farmDropdown.selectedIndex];
+
+        const location =
+            selectedOption.getAttribute("data-location");
+
+        farmLocation.value = location || "";
+
+    });
+
+</script>
+
+</body>
+</html>

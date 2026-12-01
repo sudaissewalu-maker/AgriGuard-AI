@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>AgriGuard AI | Animal Health Records</title>
+
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #f3f7f3;
+            color: #18352b;
+            margin: 0;
+        }
+
+        header {
+            background: #174c3c;
+            color: white;
+            padding: 22px;
+        }
+
+        main {
+            max-width: 1100px;
+            margin: 30px auto;
+            padding: 20px;
+        }
+
+        .panel {
+            background: white;
+            padding: 25px;
+            border-radius: 12px;
+            margin-bottom: 25px;
+        }
+
+        input, select, textarea {
+            width: 100%;
+            padding: 12px;
+            margin: 8px 0 18px;
+            border: 1px solid #ccc;
+            border-radius: 6px;
+            box-sizing: border-box;
+        }
+
+        button {
+            background: #174c3c;
+            color: white;
+            padding: 13px 25px;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        th, td {
+            padding: 13px;
+            border-bottom: 1px solid #ddd;
+            text-align: left;
+        }
+
+        th {
+            background: #174c3c;
+            color: white;
+        }
+
+        a {
+            color: #174c3c;
+        }
+    </style>
+</head>
+
+<body>
+
+<header>
+    <h1>AgriGuard AI</h1>
+    <p>Animal Health Management</p>
+</header>
+
+<main>
+
+    <p><a href="/livestock">← Back to Livestock</a></p>
+
+    <div class="panel">
+
+        <h2>Animal Profile</h2>
+
+        <p><strong>Animal Tag:</strong> {{ animal.animal_tag }}</p>
+        <p><strong>Name:</strong> {{ animal.animal_name or 'N/A' }}</p>
+        <p><strong>Breed:</strong> {{ animal.breed }}</p>
+        <p><strong>Gender:</strong> {{ animal.gender }}</p>
+        <p><strong>Farm Location:</strong> {{ animal.farm_location or 'N/A' }}</p>
+        <p><strong>Health Status:</strong> {{ animal.health_status }}</p>
+
+    </div>
+
+    <div class="panel">
+
+    <h2>AgriGuard AI - Health Risk Alerts</h2>
+
+    {% if alerts %}
+
+        {% for alert in alerts %}
+
+            <div style="
+                padding: 15px;
+                margin-bottom: 12px;
+                border-radius: 8px;
+                background: {% if alert.level == 'high' %}#ffe0e0{% else %}#fff3cd{% endif %};
+                border-left: 5px solid {% if alert.level == 'high' %}#dc3545{% else %}#ffc107{% endif %};
+            ">
+
+                <strong>
+                    {{ alert.level | upper }} RISK
+                </strong>
+
+                <p>{{ alert.message }}</p>
+
+                <small>Due date: {{ alert.due_date }}</small>
+
+            </div>
+
+        {% endfor %}
+
+    {% else %}
+
+        <p>No overdue or upcoming health follow-ups detected.</p>
+
+    {% endif %}
+
+    <small>
+        These are automated management alerts, not veterinary diagnoses.
+    </small>
+
+</div>
+    <div class="panel">
+
+        <h2>Add Health Record</h2>
+
+        <form method="POST"
+              action="/livestock/{{ animal.id }}/health">
+
+            <label>Record Type</label>
+
+            <select name="record_type" required>
+                <option value="">Select record type</option>
+                <option value="Vaccination">Vaccination</option>
+                <option value="Treatment">Treatment</option>
+                <option value="Veterinary Visit">Veterinary Visit</option>
+                <option value="Medical Examination">Medical Examination</option>
+                <option value="Deworming">Deworming</option>
+            </select>
+
+            <label>Description</label>
+            <textarea name="description"
+                      placeholder="Enter health observations"></textarea>
+
+            <label>Medication</label>
+            <input type="text" name="medication"
+                   placeholder="Enter medication">
+
+            <label>Veterinarian</label>
+            <input type="text" name="veterinarian"
+                   placeholder="Veterinarian's name">
+
+            <label>Record Date</label>
+            <input type="date" name="record_date" required>
+
+            <label>Next Due Date</label>
+            <input type="date" name="next_due_date">
+
+            <button type="submit">Save Health Record</button>
+
+        </form>
+
+    </div>
+
+    <div class="panel">
+
+        <h2>Health History</h2>
+
+        <table>
+            <thead>
+                <tr>
+                    <th>Date</th>
+                    <th>Record Type</th>
+                    <th>Description</th>
+                    <th>Medication</th>
+                    <th>Veterinarian</th>
+                    <th>Next Due</th>
+                </tr>
+            </thead>
+
+            <tbody>
+
+                {% for record in records %}
+
+                <tr>
+                    <td>{{ record.record_date }}</td>
+                    <td>{{ record.record_type }}</td>
+                    <td>{{ record.description or 'N/A' }}</td>
+                    <td>{{ record.medication or 'N/A' }}</td>
+                    <td>{{ record.veterinarian or 'N/A' }}</td>
+                    <td>{{ record.next_due_date or 'N/A' }}</td>
+                </tr>
+
+                {% else %}
+
+                <tr>
+                    <td colspan="6">No health records available.</td>
+                </tr>
+
+                {% endfor %}
+
+            </tbody>
+        </table>
+
+    </div>
+
+</main>
+
+</body>
+</html>

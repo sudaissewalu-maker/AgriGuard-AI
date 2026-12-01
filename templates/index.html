@@ -1,0 +1,1240 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>AgriGuard AI | Smart Livestock Monitoring</title>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+            background: #f3f7f4;
+            color: #20352c;
+        }
+
+        header {
+            background: #174c3c;
+            color: white;
+            padding: 22px 35px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+
+        header h1 {
+            font-size: 25px;
+        }
+
+        header p {
+            font-size: 13px;
+            margin-top: 5px;
+            color: #d2e8dc;
+        }
+
+        nav {
+            display: flex;
+            gap: 20px;
+            flex-wrap: wrap;
+        }
+
+        nav a {
+            color: white;
+            text-decoration: none;
+            font-size: 14px;
+        }
+
+        nav a:hover {
+            text-decoration: underline;
+            color: #b9e8c9;
+        }
+
+        main {
+            max-width: 1250px;
+            margin: 30px auto;
+            padding: 0 20px;
+        }
+
+        .welcome {
+            margin-bottom: 25px;
+        }
+
+        .welcome h2 {
+            font-size: 27px;
+            margin-bottom: 8px;
+        }
+
+        .welcome p {
+            color: #718078;
+        }
+
+        .panel {
+            background: white;
+            padding: 25px;
+            border-radius: 12px;
+            margin-bottom: 25px;
+            box-shadow: 0 3px 12px rgba(0,0,0,0.05);
+        }
+
+        .panel h2 {
+            margin-bottom: 20px;
+            font-size: 20px;
+        }
+
+        .farm-selector {
+            display: flex;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+
+        .farm-selector label {
+            font-weight: bold;
+            color: #174c3c;
+        }
+
+        .farm-selector select {
+            padding: 12px 16px;
+            border: 1px solid #cbd9d0;
+            border-radius: 7px;
+            min-width: 250px;
+            font-size: 14px;
+            background: white;
+            color: #20352c;
+        }
+
+        .cards {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .card {
+            background: white;
+            padding: 23px;
+            border-radius: 12px;
+            box-shadow: 0 3px 12px rgba(0,0,0,0.05);
+            border-left: 5px solid #174c3c;
+        }
+
+        .card h3 {
+            font-size: 14px;
+            color: #718078;
+            margin-bottom: 15px;
+        }
+
+        .card .value {
+            font-size: 29px;
+            font-weight: bold;
+            color: #174c3c;
+        }
+
+        .card small {
+            display: block;
+            margin-top: 9px;
+            color: #85938b;
+        }
+
+        .status {
+            display: inline-block;
+            padding: 7px 13px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: bold;
+        }
+
+        .watch {
+            background: #fff0c2;
+            color: #8a6500;
+        }
+
+        .attention {
+            background: #ffe0e0;
+            color: #a00000;
+        }
+
+        .critical {
+            background: #7d1515;
+            color: white;
+        }
+
+        .normal {
+            background: #d9f3e2;
+            color: #176c39;
+        }
+
+        .resolved {
+            background: #dcebe1;
+            color: #174c3c;
+        }
+
+        .notice {
+            background: #edf5ef;
+            border-left: 4px solid #174c3c;
+            padding: 15px;
+            margin-top: 15px;
+            color: #53665b;
+            font-size: 13px;
+            line-height: 1.6;
+        }
+
+        .alert-summary {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+            gap: 15px;
+            margin-bottom: 25px;
+        }
+
+        .alert-box {
+            padding: 20px;
+            background: #f5f8f5;
+            border-radius: 10px;
+            border-left: 5px solid #174c3c;
+        }
+
+        .alert-box h3 {
+            color: #718078;
+            font-size: 13px;
+            margin-bottom: 12px;
+        }
+
+        .alert-box .number {
+            font-size: 27px;
+            font-weight: bold;
+        }
+
+        .alert-box.critical-box {
+            border-left-color: #7d1515;
+        }
+
+        .alert-box.attention-box {
+            border-left-color: #d9534f;
+        }
+
+        .alert-box.watch-box {
+            border-left-color: #e3ad27;
+        }
+
+        .alert-box.resolved-box {
+            border-left-color: #29965b;
+        }
+
+        .alert-heading {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-bottom: 18px;
+        }
+
+        .alert-heading h3 {
+            font-size: 16px;
+            color: #174c3c;
+        }
+
+        .refresh-label {
+            color: #85938b;
+            font-size: 12px;
+        }
+
+        .table-container {
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            min-width: 650px;
+        }
+
+        th, td {
+            padding: 14px;
+            border-bottom: 1px solid #e7ece8;
+            text-align: left;
+            font-size: 13px;
+        }
+
+        th {
+            background: #edf5ef;
+            color: #174c3c;
+        }
+
+        .actions {
+            display: flex;
+            gap: 15px;
+            flex-wrap: wrap;
+        }
+
+        .action-btn {
+            display: inline-block;
+            padding: 14px 22px;
+            background: #174c3c;
+            color: white;
+            text-decoration: none;
+            border-radius: 7px;
+            font-size: 14px;
+            transition: 0.2s;
+        }
+
+        .action-btn:hover {
+            background: #23664f;
+        }
+
+        .secondary {
+            background: #dcebe1;
+            color: #174c3c;
+        }
+
+        .secondary:hover {
+            background: #c9dfd1;
+        }
+
+        .message {
+            color: #718078;
+            padding: 15px 0;
+        }
+
+        footer {
+            text-align: center;
+            padding: 25px;
+            color: #85938b;
+            font-size: 12px;
+        }
+
+        @media(max-width: 600px) {
+            header {
+                padding: 20px;
+            }
+
+            .welcome h2 {
+                font-size: 22px;
+            }
+
+            .panel {
+                padding: 18px;
+            }
+
+            .farm-selector select {
+                width: 100%;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<header>
+
+    <div>
+        <h1>🌱 AgriGuard AI</h1>
+        <p>Intelligent Livestock Monitoring & Farm Management</p>
+    </div>
+
+    <nav>
+        <a href="/">Dashboard</a>
+        <a href="/farms">Farm Management</a>
+        <a href="/livestock">Livestock</a>
+    </nav>
+
+</header>
+
+<main>
+
+    <section class="welcome">
+        <h2>Farm Monitoring Dashboard</h2>
+        <p>Monitor environmental conditions and manage livestock health in real time.</p>
+    </section>
+
+
+    <!-- FARM SELECTOR -->
+
+    <section class="panel">
+
+        <h2>📍 Select Farm</h2>
+
+        <div class="farm-selector">
+
+            <label for="farmSelect">Farm:</label>
+
+            <select id="farmSelect">
+                <option value="">Loading farms...</option>
+            </select>
+
+        </div>
+
+        <div class="notice" id="farmNotice">
+            Loading registered farms...
+        </div>
+
+    </section>
+
+
+    <!-- FARM ANALYTICS -->
+
+    <section class="cards">
+
+        <div class="card">
+            <h3>🐄 Total Registered Livestock</h3>
+            <div class="value" id="totalLivestock">--</div>
+            <small>Animals registered in selected farm</small>
+        </div>
+
+        <div class="card">
+            <h3>🩺 Total Health Records</h3>
+            <div class="value" id="totalHealthRecords">--</div>
+            <small>Recorded vaccinations and treatments</small>
+        </div>
+
+        <div class="card">
+            <h3>🌡️ Latest Temperature</h3>
+            <div class="value" id="temperature">-- °C</div>
+            <small>Latest sensor reading</small>
+        </div>
+
+        <div class="card">
+            <h3>💧 Latest Humidity</h3>
+            <div class="value" id="humidity">-- %</div>
+            <small>Latest sensor reading</small>
+        </div>
+
+        <div class="card">
+            <h3>📍 Farm Location</h3>
+            <div class="value" id="location" style="font-size:20px;">
+                Loading...
+            </div>
+            <small>Selected farm location</small>
+        </div>
+
+        <div class="card">
+            <h3>⚠️ Environmental Indicator</h3>
+            <div class="value" id="risk" style="font-size:22px;">
+                Loading...
+            </div>
+            <small>Demonstration risk classification</small>
+        </div>
+
+    </section>
+
+
+    <!-- LIVE SENSOR MONITORING -->
+
+    <section class="panel">
+
+        <h2>📡 Live Sensor Monitoring</h2>
+
+        <p>
+            Device:
+            <strong id="device">Waiting for sensor...</strong>
+        </p>
+
+        <p style="margin-top:12px;">
+            Last updated:
+            <strong id="updated">Waiting for data...</strong>
+        </p>
+
+        <div class="notice" id="environmentNotice">
+            Waiting for environmental readings.
+        </div>
+
+    </section>
+
+
+    <!-- ENVIRONMENTAL ALERT CENTRE -->
+
+    <section class="panel">
+
+        <div class="alert-heading">
+            <h2>🚨 Environmental Alert Centre</h2>
+
+            <span class="refresh-label">
+                Automatically refreshes every 10 seconds
+            </span>
+        </div>
+
+        <div class="alert-summary">
+
+            <div class="alert-box">
+                <h3>Active Alerts</h3>
+                <div class="number" id="activeAlerts">--</div>
+            </div>
+
+            <div class="alert-box critical-box">
+                <h3>Critical Alerts</h3>
+                <div class="number" id="criticalAlerts">--</div>
+            </div>
+
+            <div class="alert-box attention-box">
+                <h3>Attention Alerts</h3>
+                <div class="number" id="attentionAlerts">--</div>
+            </div>
+
+            <div class="alert-box watch-box">
+                <h3>Watch Alerts</h3>
+                <div class="number" id="watchAlerts">--</div>
+            </div>
+
+            <div class="alert-box resolved-box">
+                <h3>Resolved Alerts</h3>
+                <div class="number" id="resolvedAlerts">--</div>
+            </div>
+
+        </div>
+
+        <div class="notice" id="alertNotice">
+            Loading environmental alerts...
+        </div>
+
+        <div style="margin-top:25px;">
+
+            <div class="alert-heading">
+                <h3>📋 Environmental Alert History</h3>
+                <span class="refresh-label" id="alertUpdated">
+                    Waiting for data...
+                </span>
+            </div>
+
+            <div class="table-container">
+
+                <table>
+
+                    <thead>
+                        <tr>
+                            <th>Device</th>
+                            <th>Farm Location</th>
+                            <th>Temperature</th>
+                            <th>Humidity</th>
+                            <th>Risk Level</th>
+                            <th>Status</th>
+                            <th>Created At</th>
+                            <th>Resolved At</th>
+                        </tr>
+                    </thead>
+
+                    <tbody id="alertsTable">
+
+                        <tr>
+                            <td colspan="8" class="message">
+                                Loading environmental alerts...
+                            </td>
+                        </tr>
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+        </div>
+
+        <div class="notice">
+            Environmental alerts are generated using demonstration rules.
+            They are not veterinary thresholds, diagnoses or substitutes
+            for professional animal-health assessment.
+        </div>
+
+    </section>
+
+
+    <!-- SENSOR HISTORY -->
+
+    <section class="panel">
+
+        <h2>📊 Recent Sensor Readings</h2>
+
+        <div class="table-container">
+
+            <table>
+
+                <thead>
+                    <tr>
+                        <th>Device ID</th>
+                        <th>Temperature</th>
+                        <th>Humidity</th>
+                        <th>Farm Location</th>
+                        <th>Indicator</th>
+                        <th>Recorded At</th>
+                    </tr>
+                </thead>
+
+                <tbody id="readingsTable">
+
+                    <tr>
+                        <td colspan="6" class="message">
+                            Loading sensor readings...
+                        </td>
+                    </tr>
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+    </section>
+
+
+    <!-- FARM MANAGEMENT -->
+
+    <section class="panel">
+
+        <h2>🏡 Farm Management</h2>
+
+        <p style="color:#718078; margin-bottom:20px;">
+            Register farms, organize farm locations and manage
+            your livestock monitoring operations.
+        </p>
+
+        <div class="actions">
+
+            <a href="/farms" class="action-btn">
+                Manage Farms
+            </a>
+
+            <a href="/farms" class="action-btn secondary">
+                + Register New Farm
+            </a>
+
+        </div>
+
+    </section>
+
+
+    <!-- LIVESTOCK MANAGEMENT -->
+
+    <section class="panel">
+
+        <h2>🐄 Livestock Management</h2>
+
+        <p style="color:#718078; margin-bottom:20px;">
+            Register animals, manage their profiles and maintain
+            vaccination, treatment and veterinary records.
+        </p>
+
+        <div class="actions">
+
+            <a href="/livestock" class="action-btn">
+                Manage Livestock
+            </a>
+
+            <a href="/livestock" class="action-btn secondary">
+                View Animal Health Records
+            </a>
+
+        </div>
+
+    </section>
+
+</main>
+
+
+<footer>
+    AgriGuard AI | Smart Livestock Monitoring Prototype
+
+    <br><br>
+
+    Environmental indicators are demonstration rules, not veterinary diagnoses.
+</footer>
+
+
+<script>
+
+    // SELECTED FARM
+
+    let selectedFarmId = "";
+
+    let selectedFarmLocation = "";
+
+
+    // ESCAPE HTML
+
+    function escapeHTML(value) {
+
+        return String(value ?? "").replace(/[&<>"']/g, function(char) {
+
+            return {
+                "&": "&amp;",
+                "<": "&lt;",
+                ">": "&gt;",
+                '"': "&quot;",
+                "'": "&#39;"
+            }[char];
+
+        });
+
+    }
+
+
+    // INDICATOR LABEL
+
+    function indicatorLabel(level) {
+
+        if (level === "critical") return "CRITICAL";
+
+        if (level === "attention") return "ATTENTION";
+
+        if (level === "watch") return "WATCH";
+
+        return "NO DEMO FLAG";
+
+    }
+
+
+    // INDICATOR CLASS
+
+    function indicatorClass(level) {
+
+        if (level === "critical") return "critical";
+
+        if (level === "attention") return "attention";
+
+        if (level === "watch") return "watch";
+
+        return "normal";
+
+    }
+
+
+    // LOAD REGISTERED FARMS
+
+    async function loadFarms() {
+
+        const selector = document.getElementById("farmSelect");
+
+        const notice = document.getElementById("farmNotice");
+
+        try {
+
+            const response = await fetch("/api/dashboard-farms");
+
+            if (!response.ok) {
+                throw new Error("Could not retrieve farms");
+            }
+
+            const farms = await response.json();
+
+            selector.innerHTML = "";
+
+            const allOption = document.createElement("option");
+
+            allOption.value = "";
+
+            allOption.textContent = "All Farms";
+
+            allOption.dataset.location = "";
+
+            selector.appendChild(allOption);
+
+            farms.forEach(farm => {
+
+                const option = document.createElement("option");
+
+                option.value = farm.id;
+
+                option.dataset.location = farm.farm_location;
+
+                option.textContent =
+                    farm.farm_name + " - " + farm.farm_location;
+
+                selector.appendChild(option);
+
+            });
+
+            selectedFarmId = "";
+
+            selectedFarmLocation = "";
+
+            selector.value = "";
+
+            notice.textContent = farms.length > 0
+                ? farms.length + " registered farm(s) found."
+                : "No registered farms found.";
+
+            await loadDashboard();
+
+        }
+
+        catch (error) {
+
+            console.error(error);
+
+            notice.textContent =
+                "Unable to retrieve farms. Check Flask and MySQL.";
+
+        }
+
+    }
+
+
+    // FARM SELECTION EVENT
+
+    document.getElementById("farmSelect").addEventListener(
+        "change",
+        function() {
+
+            selectedFarmId = this.value;
+
+            selectedFarmLocation =
+                this.options[this.selectedIndex].dataset.location || "";
+
+            loadDashboard();
+
+        }
+    );
+
+
+    // LOAD COMPLETE DASHBOARD
+
+    async function loadDashboard() {
+
+        await Promise.all([
+            loadFarmStats(),
+            loadReadings(),
+            loadEnvironmentalAlerts()
+        ]);
+
+    }
+
+
+    // LOAD FARM ANALYTICS
+
+    async function loadFarmStats() {
+
+        try {
+
+            let url = "/api/dashboard-stats";
+
+            if (selectedFarmId) {
+
+                url += "?farm_id=" +
+                    encodeURIComponent(selectedFarmId);
+
+            }
+
+            const response = await fetch(url);
+
+            if (!response.ok) {
+
+                throw new Error("Could not retrieve farm statistics");
+
+            }
+
+            const stats = await response.json();
+
+            document.getElementById("totalLivestock").textContent =
+                stats.total_livestock;
+
+            document.getElementById("totalHealthRecords").textContent =
+                stats.total_health_records;
+
+        }
+
+        catch (error) {
+
+            console.error(error);
+
+            document.getElementById("totalLivestock").textContent = "--";
+
+            document.getElementById("totalHealthRecords").textContent = "--";
+
+        }
+
+    }
+
+
+    // LOAD SENSOR READINGS
+
+    async function loadReadings() {
+
+        const table = document.getElementById("readingsTable");
+
+        try {
+
+            let url = "/api/readings?limit=30";
+
+            if (selectedFarmLocation) {
+
+                url += "&farm_location=" +
+                    encodeURIComponent(selectedFarmLocation);
+
+            }
+
+            const response = await fetch(url);
+
+            if (!response.ok) {
+
+                throw new Error("Unable to retrieve sensor readings");
+
+            }
+
+            const readings = await response.json();
+
+            if (!Array.isArray(readings)) {
+
+                throw new Error("Invalid sensor response");
+
+            }
+
+
+            // NO READINGS
+
+            if (readings.length === 0) {
+
+                document.getElementById("temperature").textContent = "-- °C";
+
+                document.getElementById("humidity").textContent = "-- %";
+
+                document.getElementById("location").textContent =
+                    selectedFarmLocation || "All Farms";
+
+                document.getElementById("device").textContent =
+                    "No sensor data";
+
+                document.getElementById("updated").textContent =
+                    "No readings available";
+
+                document.getElementById("risk").textContent = "No data";
+
+                document.getElementById("environmentNotice").textContent =
+                    "No sensor readings are available for this selection.";
+
+                table.innerHTML = `
+                    <tr>
+                        <td colspan="6" class="message">
+                            No sensor readings available for this farm.
+                        </td>
+                    </tr>
+                `;
+
+                return;
+
+            }
+
+
+            // LATEST READING
+
+            const latest = readings[0];
+
+
+            // UPDATE SUMMARY CARDS
+
+            document.getElementById("temperature").textContent =
+                Number(latest.temperature_c).toFixed(1) + " °C";
+
+            document.getElementById("humidity").textContent =
+                Number(latest.humidity_pct).toFixed(1) + " %";
+
+            document.getElementById("location").textContent =
+                latest.farm_location || "Not specified";
+
+            document.getElementById("device").textContent =
+                latest.device_id;
+
+            document.getElementById("updated").textContent =
+                latest.recorded_at;
+
+
+            // ENVIRONMENTAL INDICATOR
+
+            const level = latest.indicator.level;
+
+            document.getElementById("risk").innerHTML = `
+
+                <span class="status ${indicatorClass(level)}">
+
+                    ${indicatorLabel(level)}
+
+                </span>
+
+            `;
+
+
+            // ENVIRONMENTAL NOTICE
+
+            const reasons = latest.indicator.reasons || [];
+
+            document.getElementById("environmentNotice").textContent =
+
+                reasons.length > 0
+
+                ? reasons.join(" ")
+
+                : "No environmental warning under the current demonstration rules.";
+
+
+            // UPDATE SENSOR TABLE
+
+            table.innerHTML = readings.map(row => {
+
+                const status = row.indicator.level;
+
+                return `
+
+                    <tr>
+
+                        <td>${escapeHTML(row.device_id)}</td>
+
+                        <td>${Number(row.temperature_c).toFixed(1)} °C</td>
+
+                        <td>${Number(row.humidity_pct).toFixed(1)} %</td>
+
+                        <td>${escapeHTML(row.farm_location || "Not specified")}</td>
+
+                        <td>
+
+                            <span class="status ${indicatorClass(status)}">
+
+                                ${indicatorLabel(status)}
+
+                            </span>
+
+                        </td>
+
+                        <td>${escapeHTML(row.recorded_at)}</td>
+
+                    </tr>
+
+                `;
+
+            }).join("");
+
+        }
+
+        catch (error) {
+
+            console.error(error);
+
+            document.getElementById("environmentNotice").textContent =
+                "Unable to load sensor data. Check that Flask is running.";
+
+            table.innerHTML = `
+                <tr>
+                    <td colspan="6" class="message">
+                        Error loading sensor readings.
+                    </td>
+                </tr>
+            `;
+
+        }
+
+    }
+
+
+    // LOAD ENVIRONMENTAL ALERTS
+
+    async function loadEnvironmentalAlerts() {
+
+        const table = document.getElementById("alertsTable");
+
+        const notice = document.getElementById("alertNotice");
+
+        try {
+
+            let url = "/api/environmental-alerts?limit=100";
+
+            if (selectedFarmLocation) {
+
+                url += "&farm_location=" +
+                    encodeURIComponent(selectedFarmLocation);
+
+            }
+
+            const response = await fetch(url);
+
+            if (!response.ok) {
+
+                throw new Error("Unable to retrieve environmental alerts");
+
+            }
+
+            const result = await response.json();
+
+            const alerts = result.alerts || [];
+
+
+            // COUNT ACTIVE ALERTS
+
+            const active = alerts.filter(
+                alert => alert.status === "Active"
+            );
+
+            const resolved = alerts.filter(
+                alert => alert.status === "Resolved"
+            );
+
+
+            // COUNT ALERT LEVELS
+
+            const critical = active.filter(
+                alert => alert.risk_level === "critical"
+            );
+
+            const attention = active.filter(
+                alert => alert.risk_level === "attention"
+            );
+
+            const watch = active.filter(
+                alert => alert.risk_level === "watch"
+            );
+
+
+            // UPDATE SUMMARY CARDS
+
+            document.getElementById("activeAlerts").textContent =
+                active.length;
+
+            document.getElementById("criticalAlerts").textContent =
+                critical.length;
+
+            document.getElementById("attentionAlerts").textContent =
+                attention.length;
+
+            document.getElementById("watchAlerts").textContent =
+                watch.length;
+
+            document.getElementById("resolvedAlerts").textContent =
+                resolved.length;
+
+
+            // ALERT NOTICE
+
+            if (active.length === 0) {
+
+                notice.textContent =
+                    "No active environmental alerts for the selected farm.";
+
+            } else {
+
+                notice.textContent =
+                    active.length +
+                    " active environmental alert(s) detected. Review the alert history below.";
+
+            }
+
+
+            // NO ALERT HISTORY
+
+            if (alerts.length === 0) {
+
+                table.innerHTML = `
+                    <tr>
+                        <td colspan="8" class="message">
+                            No environmental alert history available.
+                        </td>
+                    </tr>
+                `;
+
+            }
+
+            else {
+
+                // DISPLAY ALERT HISTORY
+
+                table.innerHTML = alerts.map(alert => {
+
+                    const risk = alert.risk_level;
+
+                    const statusClass =
+                        alert.status === "Resolved"
+                            ? "resolved"
+                            : indicatorClass(risk);
+
+                    return `
+
+                        <tr>
+
+                            <td>
+                                ${escapeHTML(alert.device_id)}
+                            </td>
+
+                            <td>
+                                ${escapeHTML(alert.farm_location || "Not specified")}
+                            </td>
+
+                            <td>
+                                ${Number(alert.temperature_c).toFixed(1)} °C
+                            </td>
+
+                            <td>
+                                ${Number(alert.humidity_pct).toFixed(1)} %
+                            </td>
+
+                            <td>
+                                <span class="status ${indicatorClass(risk)}">
+                                    ${escapeHTML(risk.toUpperCase())}
+                                </span>
+                            </td>
+
+                            <td>
+                                <span class="status ${statusClass}">
+                                    ${escapeHTML(alert.status)}
+                                </span>
+                            </td>
+
+                            <td>
+                                ${escapeHTML(alert.created_at || "N/A")}
+                            </td>
+
+                            <td>
+                                ${escapeHTML(alert.resolved_at || "Not resolved")}
+                            </td>
+
+                        </tr>
+
+                    `;
+
+                }).join("");
+
+            }
+
+
+            // LAST REFRESH TIME
+
+            document.getElementById("alertUpdated").textContent =
+                "Last refreshed: " + new Date().toLocaleTimeString();
+
+        }
+
+        catch (error) {
+
+            console.error(error);
+
+            notice.textContent =
+                "Unable to retrieve environmental alerts. Check the Flask server.";
+
+            table.innerHTML = `
+                <tr>
+                    <td colspan="8" class="message">
+                        Error loading environmental alerts.
+                    </td>
+                </tr>
+            `;
+
+        }
+
+    }
+
+
+    // INITIALISE DASHBOARD
+
+    loadFarms();
+
+
+    // AUTOMATIC REFRESH EVERY 10 SECONDS
+
+    setInterval(loadDashboard, 10000);
+
+
+</script>
+
+</body>
+</html>

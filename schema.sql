@@ -1,0 +1,10 @@
+CREATE DATABASE IF NOT EXISTS agriguard CHARACTER SET utf8mb4;
+USE agriguard;
+CREATE TABLE IF NOT EXISTS sensor_readings (
+ id BIGINT AUTO_INCREMENT PRIMARY KEY,
+ device_id VARCHAR(80) NOT NULL,
+ temperature_c DECIMAL(6,2) NOT NULL,
+ humidity_pct DECIMAL(6,2) NOT NULL,
+ recorded_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+ INDEX idx_recorded_at (recorded_at)
+);
